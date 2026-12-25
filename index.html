@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Nhảy cùng Ếch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#07291e;--deep:#0a4f37;--leaf:#12805a;--pink:#ff9cc0;--sun:#ffd43b;--milk:#f6fce9;--L:#ff7a2f;--R:#4d8bff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--deep);color:var(--milk);font:17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 26px;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:700}
+.pill:hover{background:#ffe27a}
+.l,.r{color:var(--ink);font-weight:700;border-radius:6px;padding:0 .3em}
+.l{background:var(--L)}.r{background:#8fb6ff}
+svg{display:block;width:100%;height:100%;overflow:visible}
+.pad{padding-inline:max(5vw,18px)}
+
+/* Trang chủ */
+#hero{position:relative;overflow:hidden;min-height:min(780px,94vh);display:grid;align-items:center}
+#hero>div{position:relative;max-width:min(520px,44vw);padding-block:48px}
+#hero h1{font-size:clamp(42px,6.2vw,84px)}
+#hero p{margin:18px 0 30px;font-size:19px;max-width:30em}
+#well{position:absolute;top:50%;right:-3vw;width:min(56vw,860px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;
+ background:radial-gradient(circle closest-side,var(--pink) 0 71%,#07291e 71.2% 73%,transparent 73.2% 97.5%,#07291e 97.7%),repeating-conic-gradient(#07291e 0 1.1deg,#2b9a70 1.1deg 18deg,#07291e 18deg 19.1deg,#1f8a62 19.1deg 36deg)}
+#well::after{content:"";position:absolute;left:29%;right:29%;bottom:20%;height:5%;border-radius:50%;background:#e8709c}
+#heroFig{position:absolute;inset:18% 20% 22%;z-index:1}
+#ready{background:var(--milk);color:var(--ink);padding-block:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px 44px}
+#ready h3{font-size:25px;margin-bottom:6px}
+.stage{padding-block:52px;color:var(--ink)}
+.stage h2{font-size:clamp(30px,4vw,46px);margin-bottom:28px}
+.stage:nth-child(1){background:var(--leaf);color:var(--milk)}
+.stage:nth-child(2){background:var(--pink)}
+.stage:nth-child(3){background:var(--sun)}
+.stage:nth-child(4){background:#a9dcff}
+.move.combo span{background:var(--ink);color:var(--sun);display:grid;place-items:center;padding:0}.combo svg{width:38%;height:38%;fill:currentColor}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 20px}
+.move{text-align:center;display:block}
+.move span{display:block;position:relative;aspect-ratio:1;max-width:210px;margin:0 auto 10px;border-radius:50%;background:var(--milk);padding:9% 0 6%;transition:transform .2s}
+.move:hover span{transform:translateY(-6px)}
+.move.done span::after{content:"Đã thuộc";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--sun);font-size:13px;font-weight:700;padding:2px 12px;border-radius:99px;white-space:nowrap}
+.move b{display:block;font:800 20px/1.15 "Baloo 2","Be Vietnam Pro",sans-serif}
+.move small{font-size:14px}
+#all{text-align:center;padding-block:64px 72px}
+#all h2{font-size:clamp(34px,5vw,60px)}
+#all p{margin:12px auto 26px;max-width:36em}
+#all a{color:inherit}
+#all footer{font-size:14px;margin-top:44px}
+
+/* Phòng tập */
+#room{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:16px;padding-block:12px}
+#top button{min-height:44px;padding:6px 18px;border-radius:99px;background:#07291e;font-weight:700;flex:none}
+#top h1{font-size:clamp(22px,3vw,32px)}
+#top p{font-size:14px;margin-left:auto;text-align:right}
+#view{display:grid;grid-template:"screen fig" "strip strip" "how how"/minmax(0,1.5fr) minmax(0,1fr);gap:14px 16px;padding-bottom:18px}
+#view.solo{grid-template:"fig how" "strip strip"/minmax(0,1.62fr) minmax(0,1fr)}
+#screen{grid-area:screen}#fig{grid-area:fig}#strip{grid-area:strip}#how{grid-area:how}
+#view.solo #how{display:flex;flex-direction:column;gap:12px}#view.solo #how>*{flex:1 1 auto}
+#screen{position:relative;aspect-ratio:16/9;background:#07291e;border-radius:18px;overflow:hidden}
+#screen iframe,#screen #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+#oops{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:10px;background:#07291e}
+#oops a{color:var(--sun)}
+#fig{position:relative;background:var(--pink);border-radius:18px;color:var(--ink);overflow:hidden;min-height:250px}
+#fig #body{position:absolute;inset:14px 0 44px}
+#view.solo #fig{min-height:clamp(300px,50vh,520px)}
+#count{position:absolute;left:18px;top:8px;font-size:clamp(64px,8vw,112px);line-height:1}
+#say{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:700;padding-inline:10px}
+#strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+#strip button{background:var(--leaf);border-radius:14px;padding:6px 4px 8px;text-align:center;font-size:13px;line-height:1.25;display:flex;flex-direction:column}
+#strip svg{height:clamp(80px,11vh,128px)}
+#strip b{font:800 20px/1 "Baloo 2",sans-serif}
+#strip .on{background:var(--sun);color:var(--ink)}
+#how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 30px}
+#how button{text-align:left;padding:12px 16px;border-radius:14px;background:#07291e;display:flex;flex-direction:column}
+#how button[aria-pressed=true]{background:var(--milk);color:var(--ink)}
+#how h3{width:100%;font-size:20px;display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+#how h3 small{font:500 13px/1.6 "Be Vietnam Pro",sans-serif}
+#how>div{padding:12px 0}
+#dock{position:sticky;bottom:0;margin-top:auto;background:var(--milk);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px;z-index:2}
+#play{width:64px;height:56px;border-radius:99px;background:var(--ink);color:var(--sun);display:grid;place-items:center}
+#play svg,.step svg{width:26px;height:26px;fill:currentColor}
+.step{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#dcecc4}
+#speed{display:flex;border-radius:99px;background:#dcecc4;padding:4px;border:0;margin:0}
+#speed label{position:relative;cursor:pointer}
+#speed input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#speed span{display:grid;place-items:center;min-height:46px;padding:0 16px;border-radius:99px;font-weight:700;font-size:15px;white-space:nowrap}
+#speed input:checked+span{background:var(--ink);color:var(--milk)}
+#speed input:focus-visible+span{outline:3px solid var(--L)}
+#ok{margin-left:auto}
+#dock :focus-visible{outline-color:var(--L)}
+
+@media(max-width:820px){
+ #dock{justify-content:space-between;gap:8px}
+ #speed{order:-1;width:100%}#speed label{flex:1 1 auto}
+ #hero{align-items:start;min-height:0;padding-bottom:min(92vw,560px)}
+ #hero>div{max-width:none;padding-block:36px 20px}
+ #well{top:auto;bottom:-14vw;right:50%;transform:translateX(50%);width:min(108vw,680px)}
+ #ready{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .combo:nth-child(odd){grid-column:1/-1}.combo span{width:calc(50vw - 28px)}
+ .moves{grid-template-columns:1fr 1fr}
+ #top{flex-wrap:wrap;gap:6px 12px}#top p{margin:0;width:100%;text-align:left}
+ #view,#view.solo{grid-template:"screen" "fig" "strip" "how"/minmax(0,1fr);gap:10px}
+ #fig{min-height:215px}#view.solo #fig{min-height:340px}#how{grid-template-columns:1fr}
+ #strip{display:flex;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}
+ #strip button{flex:0 0 92px}
+ #speed span{padding:0 6px;font-size:14px}
+ #ok{padding-inline:14px;margin:0;font-size:15px;min-height:48px}
+ .step{width:44px;height:44px}#play{width:58px;height:48px}
+ #strip svg{height:78px}#top button{padding-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <section id="hero" class="pad">
+    <div>
+      <h1>Nhảy Ếch Ngoài Đáy Giếng</h1>
+      <p>Chưa nhảy bao giờ cũng học được. Bài chỉ có 15 động tác, mỗi lần học một động tác, từ từng nhịp một đến đúng tốc độ nhạc.</p>
+      <button class="pill" id="go"></button>
+    </div>
+    <div id="well" aria-hidden="true" style="padding:0;max-width:none;position:absolute"><div id="heroFig"></div></div>
+  </section>
+
+  <section id="ready" class="pad">
+    <div><h3>Nhảy như soi gương</h3><p>Người trên màn hình đưa tay bên nào, bạn đưa tay bên đó. Màu <b class="l">cam</b> là bên trái của bạn, màu <b class="r">xanh</b> là bên phải.</p></div>
+    <div><h3>Dọn chỗ khoảng 2 × 2 mét</h3><p>Đi giày đế bằng hoặc chân trần trên sàn không trơn. Xoay cổ chân, đầu gối, vai chừng 3 phút trước khi tập.</p></div>
+    <div><h3>Sai thì cứ nhảy tiếp</h3><p>Học chân trước, thêm tay sau. Lặp đến khi không cần nghĩ rồi mới tăng tốc. Đau khớp thì dừng lại nghỉ.</p></div>
+  </section>
+
+  <div id="course"></div>
+
+  <section id="all" class="pad">
+    <h2>Lên khỏi giếng thôi!</h2>
+    <p>Khi đã thuộc cả bốn chặng, nhảy trọn bài 1 phút 51 giây. Hình ếch vẫn nhắc trước động tác cho bạn.</p>
+    <button class="pill" data-open="full">Nhảy cả bài</button>
+    <footer>Biên đạo và video: <a href="https://www.youtube.com/watch?v=PTbeufykXZY">Dancezone 99</a>. Nhạc: Phương Mỹ Chi. Tên động tác do app đặt cho dễ nhớ.</footer>
+  </section>
+</main>
+
+<main id="room" hidden>
+  <div id="top" class="pad"><button id="back">Về trang chính</button><h1 id="name" tabindex="-1"></h1><p id="where"></p></div>
+  <div class="pad" id="view">
+      <div id="screen"><div id="yt"></div><div id="oops" hidden><p>Không mở được video YouTube.</p><p>Bạn vẫn tập được ở chế độ “Từng nhịp”, hoặc <a href="https://www.youtube.com/watch?v=PTbeufykXZY">xem trên YouTube</a>.</p></div></div>
+      <div id="fig"><div id="body" role="img" aria-label="Hình ếch minh hoạ động tác"></div><div id="count" class="big"></div><p id="say"></p></div>
+    <div id="strip"></div>
+    <div id="how">
+      <button id="legs" aria-pressed="false"></button>
+      <button id="arms" aria-pressed="false"></button>
+      <div id="tip"></div>
+    </div>
+  </div>
+  <div id="dock" class="pad">
+    <button class="step" id="prev" aria-label="Lùi một nhịp"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button>
+    <button id="play" aria-label="Phát"></button>
+    <button class="step" id="next" aria-label="Tới một nhịp"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button>
+    <fieldset id="speed" aria-label="Tốc độ tập"></fieldset>
+    <button class="pill" id="ok"></button>
+  </div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+
+/* ---------- Tư thế ----------
+   Trái/phải tính theo màn hình (cũng là trái/phải của người học khi soi gương).
+   Tay: [góc bắp tay, góc cẳng tay], 0 = xuống, 90 = ngang ra ngoài, 180 = lên, âm = chéo vào trong.
+   Chân: [hông x, hạ thấp, bàn chân trái x, nhấc, bàn chân phải x, nhấc]. "~" trước tên = lật gương. */
+const A={down:[12,6],flex:[112,188],lowf:[92,205],hi:[138,186],up:[170,175],diag:[134,132],reach:[156,160],hip:[52,-52],
+ brow:[104,240],over:[52,-90],frogup:[92,178],chin:[20,208],gog:[82,228],frog:[62,172],wing:[88,-12],high:[120,250],fold:[28,212],
+ palm:[46,184],roof:[150,240],side:[122,214],open:[46,52],open2:[66,72],chest:[28,42],clap:[26,246],out:[82,84],cross:[-56,-84],
+ bent:[62,200],crossup:[-58,-128],mouth:[56,238],fwd:[66,-96],shout:[74,236],cheek:[50,198],in:[16,-28],
+ rowd:[60,64],rowdx:[-38,-58],rowu:[104,132],rowux:[-48,-80],vee:[146,146]};
+const LEG={tog:[0,2,-12,0,12,0],wide:[0,0,-38,0,38,0],squat:[0,28,-40,0,40,0],stepL:[-13,7,-36,0,30,0],stepR:[13,7,-30,0,36,0],
+ kneeL:[6,0,-7,38,10,0],liftL:[5,1,-20,32,9,0],kickL:[7,2,-46,36,10,0],runL:[8,2,-42,30,17,0],stride:[7,4,-34,0,38,0],
+ dip:[0,12,-34,0,34,0],swayL:[-9,4,-14,0,14,0],swayR:[11,5,-13,0,13,0],tapR:[-7,4,-12,0,30,5],tapR2:[-7,8,-12,0,30,14],low:[-13,16,-36,0,30,0]};
+const POSE={
+ swL:['lowf','hi','swayL',-9,'Nghiêng trái'], up:['hi','hi','tog',0,'Về giữa'],
+ stL:['flex','flex','stepL',-7,'Bước trái'], cf:['flex','flex','tog',0,'Khép chân'],
+ puL:['out','cross','stepL',-8,'Đẩy sang trái'], foL:['bent','crossup','tog',-3,'Gập tay'], cl:['clap','clap','tog',0,'Vỗ tay'],
+ frL:['frogup','over','squat',0,'Ngồi, tay trái'], st:['down','down','tog',0,'Đứng thẳng'],
+ faL:['mouth','hip','tog',0,'Tay trái lên mặt'], skL:['up','hip','tog',0,'Chỉ lên trời'], fwL:['fwd','hip','tog',0,'Chỉ ra trước'],
+ raL:['reach','hip','swayL',-8,'Vươn trái'], loL:['brow','hip','tog',-24,'Nhìn xa trái'], miL:['brow','hip','tog',0,'Nhìn thẳng'],
+ go:['gog','gog','tog',0,'Ống nhòm'], fo:['frog','frog','tog',0,'Xoè tay ếch'], fw:['frog','frog','wide',0,'Mở chân'], fkL:['frog','frog','kneeL',0,'Gối trái'],
+ wiL:['wing','wing','stepL',-7,'Cánh sang trái'], ga:['in','in','tog',0,'Thu tay'], chL:['high','fold','liftL',0,'Gối trái, khuỷu trái'],
+ dgL:['diag','hip','stepR',4,'Vươn chéo trái'],
+ op:['open','open','wide',0,'Mở tay'], oq:['open2','open2','wide',0,'Mở rộng nữa'], hlL:['palm','down','wide',0,'Đưa tay trái'], pa:['palm','palm','wide',0,'Đẩy ra trước'],
+ ro:['roof','roof','wide',0,'Dựng mái nhà'], si:['side','side','wide',0,'Hạ hai bên'], fl:['chin','chin','wide',0,'Bông hoa'], fsL:['chin','chin','stepL',-6,'Hoa, lắc trái'], fx:['flex','flex','wide',0,'Gập tay lên'],
+ rnL:['diag','cheek','runL',-8,'Nhấc chân trái'], rsL:['diag','cheek','stride',-8,'Bước dài'], sw:['palm','palm','tog',0,'Đổi tay'],
+ juL:['up','hip','dip',-2,'Nhún xuống'], jvL:['up','hip','wide',-2,'Nảy lên'],
+ skiL:['shout','shout','kickL',3,'Đá trái'], sc:['shout','shout','wide',0,'Đặt chân'],
+ rdL:['rowd','rowdx','stepL',-6,'Chèo xuống'], ruL:['rowu','rowux','stepL',-2,'Chèo lên'],
+ laL:['chest','chest','stepL',-10,'Lắc sang trái'], lbL:['chest','chest','low',-12,'Nhún thấp'], mc:['chest','chest','wide',0,'Qua giữa'],
+ oxL:['open','open','swayR',-14,'Ngả trái'], hpL:['reach','hip','tapR',-5,'Vươn trái'], hqL:['reach','hip','tapR2',-7,'Chấm chân'],
+ vv:['vee','vee','wide',0,'Kết: tay chữ V']};
+const swap=s=>s.replace(/trái|phải/g,m=>m=='trái'?'phải':'trái');
+const cache={};
+function pose(n){ if(cache[n])return cache[n];
+ const mir=n[0]=='~',[a,b,g,lean,say]=POSE[mir?n.slice(1):n],[hx,d,x1,y1,x2,y2]=LEG[g];
+ return cache[n]=mir?{say:swap(say),q:[...A[b],...A[a],-hx,d,-x2,y2,-x1,y1,-lean]}:{say,q:[...A[a],...A[b],hx,d,x1,y1,x2,y2,lean]}}
+
+/* ---------- Bài nhảy: mỗi dòng là một câu đếm, đo từ video (144,4 nhịp/phút) ---------- */
+const X=(...s)=>s.map(r=>r.split(' '));
+const P2='stL cf ~stL cf puL foL puL cl', P3='~stL cf stL cf ~puL ~foL ~puL cl';
+const O='op oq op hlL pa ro si fl', F='fsL ~fsL fsL ~fsL fl fx fx ga', W='wiL ga ~wiL ga ~chL ~chL chL ga', D='~dgL ga dgL ga ~chL ~chL chL ga', S='frL frL st st frL frL st st';
+const SEQ=X('swL up ~swL up swL up ~swL up',P2,P3,S,'~frL ~frL st st ~frL ~frL faL skL','skL fwL fwL faL',
+ '~raL ~loL ~loL ~miL loL loL go fo','fw fkL fw ~fkL fw fkL fw ~fkL','raL loL miL ~loL ~loL ~miL go fo','fw ~fkL fw fkL fw ~fkL fw fkL',W,W,D,D,
+ O,F,O,F,P2,P3,S,'~frL ~frL st st ~frL ~frL fwL skL','rnL rsL rnL rsL rnL rsL sw ~rsL','~rnL ~rsL ~rnL ~rsL ~rnL ~rsL sw jvL',
+ 'juL jvL juL jvL juL jvL si sc','skiL sc ~skiL sc skiL sc ~skiL sc','~rdL ~ruL ~rdL ~ruL ~rdL ~ruL ~rdL st','~laL mc mc laL lbL laL lbL st',
+ 'rdL ruL rdL ruL rdL ruL rdL st','laL mc mc ~laL ~lbL ~laL ~lbL st','oxL cl ~oxL cl oxL cl ~oxL cl','~hpL ~hqL ~hpL ~hqL ~hpL ~hqL ~hpL cl','~oxL cl oxL cl ~oxL cl oxL cl','hpL hqL hpL ga fx vv vv vv');
+// Điệu nhảy bám nhạc hơi trôi nên phần sau neo lại ở giây 18,52 (đo theo khung hình)
+const start=g=>g<6?.244+3.3233*g:18.52+3.318*(g-6);
+const beat=g=>g<6?.4154:.41475;
+const LAST=SEQ.length;
+const find=t=>{let g=0;while(g<LAST-1&&t>=start(g+1)-1e-6)g++;return g};
+
+/* ---------- Bài học: [tên, câu đầu, câu cuối, hình đại diện, chân, tay, mẹo] ---------- */
+const MOVES=[
+ ['Vẫy tay ếch',0,0,'swL','Đứng hai chân sát nhau, đẩy hông sang trái, về giữa, sang phải, về giữa.','Gập khuỷu, hai nắm tay ngang đầu. Nghiêng trái thì tay phải cao hơn, và ngược lại.','Để hông dẫn, tay chỉ đi theo. Đây là động tác dễ nhất bài.'],
+ ['Bước và đẩy tay',1,2,'puL','Bước trái, khép, bước phải, khép. Bốn nhịp sau dồn người sang trái. Câu hai làm ngược bên.','Bốn nhịp đầu giữ tay ếch. Sau đó đẩy hai tay sang trái, gập, đẩy, rồi vỗ tay.','Luôn vỗ tay ở nhịp 8. Lạc nhịp thì chờ tiếng vỗ để vào lại.'],
+ ['Ếch ngồi',3,4,'frL','Nhịp 1 và 2 mở chân rộng, khuỵu gối. Nhịp 3 và 4 đứng thẳng, khép chân.','Tay trái dựng lên xoè ngón, tay phải gập ngang bụng. Câu hai đổi tay.','Gối mở theo hướng mũi chân, lưng thẳng. Chưa quen thì ngồi nông thôi.'],
+ ['Chỉ trời, chỉ người',5,5,'skL','Đứng thẳng, hai chân sát nhau, nhún nhẹ theo nhạc.','Tay phải chống hông. Tay trái chỉ lên trời, hạ xuống chỉ ra trước, rồi đưa lên miệng.','Câu này chỉ có 4 nhịp, dùng để lấy hơi trước đoạn mới.'],
+ ['Nhìn xa',6,6,'loL','Hai chân đứng yên sát nhau, chỉ nghiêng thân trên.','Che tay ngang trán như nhìn xa: bên phải trước, bên trái sau. Cuối câu làm ống nhòm rồi xoè tay ếch.','Tay che trán cùng bên với hướng nhìn. Lần lặp lại sau sẽ nhìn trái trước.'],
+ ['Dậm ếch',7,7,'fkL','Mở chân rộng, co gối trái, mở chân rộng, co gối phải. Lặp lại hai lần.','Hai tay xoè cạnh đầu như mắt ếch, giữ nguyên cả câu.','Nhịp lẻ hạ chân, nhịp chẵn co gối. Hãy đếm “mở, co, mở, co”.'],
+ ['Cánh ếch, co gối',10,10,'wiL','Dồn sang trái, khép, dồn sang phải, khép. Sau đó co gối phải hai nhịp, co gối trái, khép.','Nâng khuỷu ngang vai như đôi cánh. Khi co gối thì nâng khuỷu tay cùng bên.','Gối và khuỷu cùng một bên: phải, phải, trái.'],
+ ['Vươn chéo',12,12,'dgL','Mở chân rộng ở nhịp 1 và 3, khép ở nhịp 2 và 4. Bốn nhịp sau giống bài trước.','Tay phải vươn chéo lên cao, thu về, tay trái vươn chéo lên, thu về. Tay còn lại chống hông.','Vươn hết tay đến đầu ngón, động tác sẽ đẹp hơn hẳn.'],
+ ['Mái nhà, bông hoa',14,15,'fl','Đứng chân rộng suốt câu. Khi làm bông hoa thì lắc người trái, phải theo nhịp.','Mở tay hai bên, đẩy lòng bàn tay ra trước, dựng mái nhà trên đầu, rồi chụm hai tay dưới cằm.','Cười lên! Đây là đoạn diễn nét mặt.'],
+ ['Chạy nghiêng',22,23,'rnL','Nhấc chân trái ra sau, đặt xuống, nhấc, đặt, như chạy tại chỗ. Câu hai đổi sang chân phải.','Tay trái vươn chéo lên cao, tay phải mở cạnh má. Nhịp 7 đổi tay.','Tay nào vươn lên thì chân bên đó nhấc.'],
+ ['Chỉ trời và nhún',24,24,'juL','Đứng chân rộng, nhún xuống rồi nảy lên, sáu nhịp liền.','Tay trái chỉ thẳng lên trời, tay phải chống hông. Nhịp 7 đưa hai tay về cạnh mặt.','Nhún bằng gối, đừng gập lưng.'],
+ ['Gọi to, đá chân',25,25,'skiL','Đá trái, đặt chân, đá phải, đặt chân. Đá thấp sang bên là đủ.','Hai tay khum cạnh miệng như đang gọi bạn, giữ nguyên cả câu.','Đứng vững trên chân trụ rồi mới đá.'],
+ ['Chèo thuyền, lắc thân',26,27,'~rdL','Xoay người sang phải, gối chùng, nhún theo tay. Câu hai chuyển trọng tâm từ phải qua trái.','Hai tay chèo sang phải: xuống, lên, xuống, lên. Câu hai thả tay hai bên.','Ngay sau đó video lặp lại cả hai câu theo hướng ngược lại.'],
+ ['Mở ngực, vỗ tay',30,31,'~hpL','Hai chân gần nhau, hông đẩy ngược hướng ngả người. Câu hai chấm mũi chân trái theo nhịp.','Mở tay, vỗ, mở tay, vỗ. Câu hai tay phải vươn cao, tay trái chống hông.','Nhịp lẻ mở, nhịp chẵn vỗ.'],
+ ['Tạo dáng kết',33,33,'vv','Dồn sang trái ba nhịp, thu về, rồi mở chân rộng và đứng vững.','Tay trái vươn cao ba nhịp, thu tay, gập tay lên, bung thành chữ V.','Giữ nguyên dáng đến hết nhạc. Bạn đã nhảy xong!']];
+const STAGES=[['Chặng 1: Thức dậy trong giếng',0,5,[0,1,2,3]],['Chặng 2: Ếch ngắm trời',6,13,[4,5,6,7]],['Chặng 3: Nhảy lên miệng giếng',14,23,[8,1,2,9]],['Chặng 4: Ra sông lớn',24,33,[10,11,12,13,14]]];
+// Câu nào dùng động tác nào (để nhắc tên khi ghép đoạn)
+const OF=[0,1,1,2,2,3,4,5,4,5,6,6,7,7,8,8,8,8,1,1,2,2,9,9,10,11,12,12,12,12,13,13,13,14];
+
+/* ---------- Vẽ ếch ---------- */
+const rad=a=>a*Math.PI/180, INK='#07291e';
+function joints(q){
+ const [lu,lf,ru,rf,hx,drop,x1,y1,x2,y2,lean]=q; let H=97-drop;
+ const feet=[[x1,y1],[x2,y2]];
+ feet.forEach(([x,y],i)=>{if(y<8)H=Math.min(H,y+11+Math.sqrt(89**2-(x-hx-(i?9:-9))**2))});
+ const l=rad(lean),sx=hx+54*Math.sin(l),sy=-H-54*Math.cos(l);
+ const arm=(s,u,f)=>{const a=[sx+s*20*Math.cos(l),sy+s*20*Math.sin(l)],e=[a[0]+s*31*Math.sin(rad(u)),a[1]+31*Math.cos(rad(u))];return[a,e,[e[0]+s*31*Math.sin(rad(f)),e[1]+31*Math.cos(rad(f))]]};
+ const leg=(s,[x,y])=>{const a=[hx+s*9,-H],f=[x,-y-11],dx=f[0]-a[0],dy=f[1]-a[1],d=Math.hypot(dx,dy),k=Math.sqrt(Math.max(0,45**2-d*d/4));
+  let nx=-dy/d,ny=dx/d;if(nx*s<0){nx=-nx;ny=-ny}return[a,[(a[0]+f[0])/2+nx*k,(a[1]+f[1])/2+ny*k],f]};
+ return{hx,H,sx,sy,lean,aL:arm(-1,lu,lf),aR:arm(1,ru,rf),lL:leg(-1,feet[0]),lR:leg(1,feet[1])}}
+const pts=p=>p.map(a=>a[0].toFixed(1)+','+a[1].toFixed(1)).join(' ');
+const line=(p,w,c)=>`<polyline points="${pts(p)}" stroke="${INK}" stroke-width="${w+6}"/><polyline points="${pts(p)}" stroke="${c}" stroke-width="${w}"/>`;
+function frog(q,focus,from){
+ const j=joints(q),L='#ff7a2f',R='#4d8bff';
+ const shoe=(f,c,s)=>`<ellipse cx="${(f[0]+s*4).toFixed(1)}" cy="${(f[1]+6).toFixed(1)}" rx="13.5" ry="7.5" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+ const hand=([x,y],c)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+ const arm=(a,c)=>line([a[1],a[2]],9,'#ffd9b8')+line([a[0],a[1]],14,'#8fe3c0')+hand(a[2],c);
+ let trail='';
+ if(from){const n=9,J=[];for(let i=0;i<n;i++)J.push(joints(mix(from,q,i/n)));
+  for(const [k,c] of [['aL',L],['aR',R],['lL',L],['lR',R]]){const a=J[0][k][2],b=j[k][2];if(Math.hypot(a[0]-b[0],a[1]-b[1])>24)trail+=J.map((o,i)=>`<circle cx="${o[k][2][0].toFixed(1)}" cy="${o[k][2][1].toFixed(1)}" r="${1.5+i*.45}" fill="${c}"/>`).join('')}}
+ const d=o=>focus&&focus!=o?' opacity=".22"':'';
+ const s=[j.aL[0],j.aR[0]],b=-j.H+8;
+ return `<svg viewBox="-98 -222 196 232" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trail}
+<g${d('legs')}>${line(j.lL,16,'#fff')}${line(j.lR,16,'#fff')}${shoe(j.lL[2],L,-1)}${shoe(j.lR[2],R,1)}</g>
+<path d="M${pts([s[0]])}L${pts([s[1]])}L${(j.hx+19).toFixed(1)},${b.toFixed(1)}L${(j.hx-19).toFixed(1)},${b.toFixed(1)}Z" fill="#8fe3c0" stroke="${INK}" stroke-width="15"/><path d="M${pts([s[0]])}L${pts([s[1]])}L${(j.hx+19).toFixed(1)},${b.toFixed(1)}L${(j.hx-19).toFixed(1)},${b.toFixed(1)}Z" fill="#8fe3c0" stroke="#8fe3c0" stroke-width="9"/>
+<g transform="translate(${j.sx.toFixed(1)} ${j.sy.toFixed(1)}) rotate(${(j.lean*.9).toFixed(1)}) translate(0 -26)"><g fill="#35b34a" stroke="${INK}" stroke-width="3"><circle cx="-12" cy="-19" r="9"/><circle cx="12" cy="-19" r="9"/><circle r="22"/></g>
+<g fill="#fff"><circle cx="-12" cy="-20" r="5"/><circle cx="12" cy="-20" r="5"/></g><g fill="${INK}"><circle cx="-12" cy="-20" r="2.6"/><circle cx="12" cy="-20" r="2.6"/></g>
+<ellipse cy="4" rx="16.5" ry="14.5" fill="#ffd9b8"/><g fill="${INK}"><circle cx="-6.5" cy="1" r="2.2"/><circle cx="6.5" cy="1" r="2.2"/></g><path d="M-5 7.5Q0 14 5 7.5Z" fill="#c2314f" stroke="${INK}" stroke-width="1.6"/><g fill="#ff9c9c"><circle cx="-11" cy="7" r="2.8"/><circle cx="11" cy="7" r="2.8"/></g></g>
+<g${d('arms')}>${arm(j.aL,L)}${arm(j.aR,R)}</g></svg>`}
+// Góc tay đi theo đường ngắn nhất, còn lại nội suy thẳng
+const mix=(a,b,k)=>a.map((v,i)=>{let d=b[i]-v;if(i<4)d=((d+540)%360+360)%360-180;return v+d*k});
+const ease=k=>k<=0?0:k>=1?1:k*k*(3-2*k);
+function at(t){const g=find(t),c=Math.max(0,(t-start(g))/beat(g)),n=SEQ[g].length,i=Math.min(n-1,Math.floor(c+1e-6));
+ const nx=i<n-1?SEQ[g][i+1]:g<LAST-1?SEQ[g+1][0]:SEQ[g][i];
+ return{g,i,q:mix(pose(SEQ[g][i]).q,pose(nx).q,ease((c-i-.35)/.65))}}
+const tint=s=>s.replace(/trái/gi,m=>`<b class="l">${m}</b>`).replace(/phải/gi,m=>`<b class="r">${m}</b>`);
+
+/* ---------- Trang chủ ---------- */
+let done=[];try{done=JSON.parse(localStorage.ech||'[]')}catch{}
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function home(){
+ const nx=MOVES.findIndex((_,i)=>!done.includes(i));
+ $('go').textContent=nx<0?'Nhảy cả bài':done.length?`Học tiếp: ${MOVES[nx][0]}`:'Bắt đầu động tác đầu tiên';
+ $('go').dataset.open=nx<0?'full':'m'+nx;
+ $('course').innerHTML=STAGES.map(([n,a,b,ms],k)=>`<section class="stage pad"><h2>${n}</h2><div class="moves">${ms.map(i=>`<button class="move${done.includes(i)?' done':''}" data-open="m${i}"><span>${frog(pose(MOVES[i][3]).q)}</span><b>${MOVES[i][0]}</b><small>${MOVES[i][1]<a?'Ôn lại, có đổi bên':SEQ.slice(MOVES[i][1],MOVES[i][2]+1).flat().length+' nhịp'}</small></button>`).join('')}<button class="move combo" data-open="s${k}"><span><svg viewBox="0 0 24 24"><path d="M7 3v18l14-9z"/></svg></span><b>Ghép cả chặng</b><small>${mmss(start(a))}–${mmss(start(b+1))}</small></button></div></section>`).join('')}
+
+/* ---------- Phòng tập ---------- */
+const SPEEDS=[['Từng nhịp',0],['Chậm 0.5×',.5],['Vừa 0.75×',.75],['Đúng nhạc',1]];
+const STEP=.35; // từng nhịp: khoảng 1,2 giây một nhịp
+$('speed').innerHTML=SPEEDS.map(([n,v])=>`<label><input type="radio" name="sp" value="${v}"><span>${n}</span></label>`).join('');
+let cur=null,ga=0,gb=0,t=0,speed=0,playing=false,focus='',shown='',tick=-1,yt=null,ready=false,ac=null,hold=0;
+const from=()=>speed?Math.max(0,start(ga)-(ga?4*beat(ga):0)):start(ga); // có video thì lấy đà 4 nhịp
+const video=()=>speed>0&&ready;
+
+function loadYT(){ if(yt)return; yt=1;
+ const fail=()=>{$('oops').hidden=false;setPlay(false)}, timer=setTimeout(fail,12000);
+ window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{videoId:'PTbeufykXZY',host:'https://www.youtube.com',playerVars:{playsinline:1,rel:0,start:Math.floor(from()),origin:location.origin},
+  events:{onReady(){clearTimeout(timer);ready=true;$('oops').hidden=true;apply()},onError:fail,
+   onStateChange(e){if(speed&&e.data==0)seek(from())}}})};
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s)}
+function seek(x){t=x;tick=-1;hold=performance.now()+700;if(video())yt.seekTo(x,true)}
+function apply(){if(!video())return;yt.setPlaybackRate(speed);seek(t);playing?yt.playVideo():yt.pauseVideo()}
+function setPlay(p){playing=p;$('play').setAttribute('aria-label',p?'Tạm dừng':'Phát');$('play').innerHTML=p?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 3v18l14-9z"/></svg>'}
+function toggle(p){setPlay(p);hold=performance.now()+700;if(video())p?yt.playVideo():yt.pauseVideo();if(p&&!speed&&!ac)try{ac=new AudioContext()}catch{}}
+function setSpeed(v){speed=v;document.querySelector(`[name=sp][value="${v}"]`).checked=true;$('view').classList.toggle('solo',!v);$('screen').hidden=!v;
+ if(v){loadYT();t=from();apply()}else{if(ready)yt.pauseVideo();t=start(find(Math.max(t,start(ga))))}}
+function step(d){const s=at(Math.max(t,start(ga)));let g=s.g,i=s.i+d;
+ if(i<0){g=g>ga?g-1:gb;i=SEQ[g].length-1}else if(i>=SEQ[g].length){g=g<gb?g+1:ga;i=0}
+ toggle(false);seek(start(g)+i*beat(g)+.01)}
+function setFocus(f){focus=focus==f?'':f;$('legs').setAttribute('aria-pressed',focus=='legs');$('arms').setAttribute('aria-pressed',focus=='arms')}
+
+function open(id){cur=id;const k=+id.slice(1),one=id[0]=='m';
+ [ga,gb]=id=='full'?[0,LAST-1]:one?MOVES[k].slice(1,3):STAGES[k].slice(1,3);
+ $('name').textContent=id=='full'?'Nhảy cả bài':one?MOVES[k][0]:STAGES[k][0];
+ $('ok').textContent=one?'Đã thuộc':'Xong';
+ $('home').hidden=true;$('room').hidden=false;scrollTo(0,0);$('name').focus({preventScroll:true});
+ focus='';setFocus('');shown='';t=start(ga);tick=-1;setPlay(true);setSpeed(one?0:id=='full'?1:.5)}
+function close(){toggle(false);cur=null;$('room').hidden=true;$('home').hidden=false;home();scrollTo(0,0)}
+
+function beep(hi){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1320:880;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.09);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}
+
+function phrase(g){ // đổi câu: vẽ lại dải tư thế và lời hướng dẫn
+ const m=MOVES[OF[g]],n=SEQ[g].length;
+ $('strip').innerHTML=SEQ[g].map((p,i)=>`<button data-i="${i}">${frog(pose(p).q,'',pose(i?SEQ[g][i-1]:g>ga?SEQ[g-1].at(-1):'st').q)}<b>${i+1}</b><span>${pose(p).say}</span></button>`).join('');
+ $('strip').scrollLeft=0;
+ $('legs').innerHTML=`<h3>Chân <small>Chạm để chỉ xem chân</small></h3><span>${tint(m[4])}</span>`;
+ $('arms').innerHTML=`<h3>Tay <small>Chạm để chỉ xem tay</small></h3><span>${tint(m[5])}</span>`;
+ $('tip').innerHTML=`<h3>Mẹo</h3>${tint(m[6])}`;
+ const nx=g<gb&&OF[g+1]!=OF[g]?`, sắp tới: ${MOVES[OF[g+1]][0]}`:'';
+ $('where').textContent=(cur[0]=='m'?(gb>ga?`Câu ${g-ga+1} trên ${gb-ga+1}`:`${n} nhịp, tự lặp lại`):`Câu ${g-ga+1} trên ${gb-ga+1}: ${m[0]}${nx}`)}
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,ht=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(!cur){if(!calm){ht=(ht+dt*.7)%start(LAST);if(scrollY<innerHeight)$('heroFig').innerHTML=frog(at(ht).q)}}
+ else{const end=start(gb+1)-.03;
+  if(playing&&!speed)t+=dt*STEP;
+  // người học có thể bấm phát/dừng ngay trên khung YouTube
+  if(video()&&now>hold){const st=yt.getPlayerState();if(st==1&&!playing)setPlay(true);if(st==2&&playing)setPlay(false)}
+  // sau khi tua, YouTube còn báo giờ cũ một lúc nên chờ hết "hold"
+  if(video()&&playing&&(now>hold||Math.abs(yt.getCurrentTime()-t)<.5))t=yt.getCurrentTime()||t;
+  if(playing&&(t>=end||t<from()-1))seek(from());
+  const lead=t<start(ga)-.02,s=lead?{g:ga,i:-1,q:pose(SEQ[ga][0]).q}:at(Math.max(start(ga),Math.min(t,end)));
+  if(shown!==s.g){shown=s.g;phrase(s.g)}
+  $('body').innerHTML=frog(s.q,focus);
+  const c=lead?'L'+Math.floor((start(ga)-t)/beat(ga)):s.g+'.'+s.i;
+  if(c!==tick){tick=c;
+   $('count').textContent=lead?8-Math.min(3,Math.floor((start(ga)-t)/beat(ga))):s.i+1;
+   $('say').innerHTML=lead?'Chuẩn bị…':tint(pose(SEQ[s.g][s.i]).say);
+   [...$('strip').children].forEach((e,i)=>{e.classList.toggle('on',i==s.i);if(i==s.i&&$('strip').scrollWidth>$('strip').clientWidth)$('strip').scrollTo({left:e.offsetLeft-$('strip').clientWidth/2+46,behavior:calm?'auto':'smooth'})});
+   if(playing&&!speed)beep(s.i==0)}}
+ requestAnimationFrame(frame)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open);
+ const c=e.target.closest('#strip button');if(c){toggle(false);seek(start(shown)+c.dataset.i*beat(shown)+.01)}});
+$('speed').onchange=e=>setSpeed(+e.target.value);
+$('play').onclick=()=>toggle(!playing);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('legs').onclick=()=>setFocus('legs');$('arms').onclick=()=>setFocus('arms');$('back').onclick=close;
+$('ok').onclick=()=>{if(cur[0]!='m')return close();const i=+cur.slice(1);if(!done.includes(i))done.push(i);try{localStorage.ech=JSON.stringify(done)}catch{}
+ const k=STAGES.findIndex(s=>s[3].at(-1)==i);k>=0?open('s'+k):open('m'+(i+1))};
+
+/* ---------- Tự kiểm tra dữ liệu ---------- */
+console.assert(SEQ.length==34&&OF.length==34,'thiếu câu');
+SEQ.forEach((s,g)=>{console.assert(s.length==(g==5?4:8),'sai số nhịp câu',g);s.forEach(p=>console.assert(pose(p).q.length==11&&pose(p).q.every(Number.isFinite),'sai tư thế',p));
+ console.assert(Math.abs(start(g)+s.length*beat(g)-start(g+1))<.06,'hở giữa câu',g)});
+console.assert(start(LAST)<111.8,'quá dài so với video');
+
+home();$('heroFig').innerHTML=frog(pose('frL').q);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
